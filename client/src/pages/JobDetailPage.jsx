@@ -17,6 +17,7 @@ import {
 import { apiRequest } from '../services/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import CompanyBadge from '../components/CompanyBadge.jsx';
+import ApplyModal from '../components/ApplyModal.jsx';
 import {
   formatPostedDate,
   getExperienceStyle,
@@ -37,6 +38,7 @@ export default function JobDetailPage() {
   const [isSaved, setIsSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const [savePopKey, setSavePopKey] = useState(0);
+  const [applyOpen, setApplyOpen] = useState(false);
 
   const [notice, setNotice] = useState(null); // { tone: 'info' | 'success' | 'error', text, showLogin?: boolean }
 
@@ -122,15 +124,29 @@ export default function JobDetailPage() {
       return;
     }
     if (job?.hasApplied) {
-      setNotice({
-        tone: 'success',
-        text: 'You have already applied to this position.',
-      });
       return;
     }
+    setNotice(null);
+    setApplyOpen(true);
+  };
+
+  const handleApplicationSuccess = () => {
+    setJob((prev) => {
+      if (!prev) return prev;
+      const nextCount = (prev.applicantCount ?? prev._count?.applications ?? 0) + 1;
+      return {
+        ...prev,
+        hasApplied: true,
+        applicantCount: nextCount,
+        _count: {
+          ...(prev._count || {}),
+          applications: nextCount,
+        },
+      };
+    });
     setNotice({
-      tone: 'info',
-      text: 'The interactive application modal is coming in the application flow phase (Phase 4/5).',
+      tone: 'success',
+      text: 'Application submitted! Track its live status from your Candidate Dashboard.',
     });
   };
 
@@ -140,7 +156,7 @@ export default function JobDetailPage() {
         <div className="h-4 w-28 animate-pulse rounded bg-slate-200 dark:bg-slate-800" />
         <div className="mt-6 grid gap-6 lg:grid-cols-3">
           <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-2 dark:border-slate-800 dark:bg-slate-900/70">
-            <div className="flex gap-4 animate-pulse">
+            <div className="flex animate-pulse gap-4">
               <div className="h-14 w-14 rounded-2xl bg-slate-200 dark:bg-slate-800" />
               <div className="flex-1 space-y-2.5 py-1">
                 <div className="h-6 w-2/3 rounded bg-slate-200 dark:bg-slate-800" />
@@ -299,7 +315,11 @@ export default function JobDetailPage() {
                 }`}
               >
                 <span className="flex items-center gap-2">
-                  <Info className="h-4 w-4 shrink-0" />
+                  {notice.tone === 'success' ? (
+                    <CheckCircle2 className="h-4 w-4 shrink-0" />
+                  ) : (
+                    <Info className="h-4 w-4 shrink-0" />
+                  )}
                   {notice.text}
                 </span>
                 {notice.showLogin && (
@@ -357,11 +377,24 @@ export default function JobDetailPage() {
             <button
               type="button"
               onClick={handleApplyClick}
-              disabled={isEmployer}
-              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
+              disabled={isEmployer || job.hasApplied}
+              className={`flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold shadow-sm transition disabled:cursor-not-allowed ${
+                job.hasApplied
+                  ? 'border border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-300'
+                  : 'bg-indigo-600 text-white hover:bg-indigo-500 disabled:opacity-50'
+              }`}
             >
-              <Send className="h-4 w-4" />
-              {job.hasApplied ? 'Already Applied' : 'Apply Now'}
+              {job.hasApplied ? (
+                <>
+                  <CheckCircle2 className="h-4 w-4" />
+                  Applied
+                </>
+              ) : (
+                <>
+                  <Send className="h-4 w-4" />
+                  Apply Now
+                </>
+              )}
             </button>
 
             <motion.button
@@ -421,6 +454,15 @@ export default function JobDetailPage() {
           </div>
         </motion.aside>
       </div>
+
+      {/* Application Modal (Phase 5) */}
+      <ApplyModal
+        isOpen={applyOpen}
+        job={job}
+        user={user}
+        onClose={() => setApplyOpen(false)}
+        onSuccess={handleApplicationSuccess}
+      />
     </main>
   );
 }

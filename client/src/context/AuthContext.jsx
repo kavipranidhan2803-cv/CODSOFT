@@ -20,6 +20,22 @@ export function AuthProvider({ children }) {
     setUser(null);
   }, []);
 
+  const refreshUser = useCallback(async () => {
+    const savedToken = getStoredToken();
+    if (!savedToken) {
+      clearSession();
+      return null;
+    }
+    const data = await apiRequest('/api/auth/me');
+    setUser(data.user);
+    setToken(savedToken);
+    return data.user;
+  }, [clearSession]);
+
+  const updateUser = useCallback((nextUser) => {
+    setUser((prev) => (nextUser ? { ...prev, ...nextUser } : null));
+  }, []);
+
   useEffect(() => {
     let active = true;
     const savedToken = getStoredToken();
@@ -85,6 +101,8 @@ export function AuthProvider({ children }) {
         login,
         register,
         logout,
+        updateUser,
+        refreshUser,
         getDashboardPath,
       }}
     >

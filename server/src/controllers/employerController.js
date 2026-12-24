@@ -8,6 +8,7 @@ import {
   serializeJob,
 } from '../utils/jobEnums.js';
 import { JOB_PUBLIC_INCLUDE } from './jobController.js';
+import { sendApplicationStatusEmail } from '../utils/mailer.js';
 
 const APPLICATION_EMPLOYER_INCLUDE = {
   candidate: {
@@ -192,14 +193,19 @@ export async function updateApplicationStatus(req, res, next) {
       include: APPLICATION_EMPLOYER_INCLUDE,
     });
 
-    // TODO (Phase 5): Trigger Nodemailer status-update email notification
-    // to `updated.candidate.email` with job title and new `updated.status`.
+    const displayStatus = APPLICATION_STATUS_LABELS[updated.status] || updated.status;
+    const emailNotification = await sendApplicationStatusEmail({
+      candidate: updated.candidate,
+      job: updated.job,
+      status: displayStatus,
+    });
 
     const stats = await computeEmployerStats(req.user.id);
 
     return res.status(200).json({
       application: serializeApplication(updated),
       stats,
+      emailNotification,
     });
   } catch (err) {
     if (err.code === 'P2023') {

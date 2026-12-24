@@ -9,7 +9,7 @@ import JobDetailPage from './pages/JobDetailPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
 import EmployerDashboardPage from './pages/EmployerDashboardPage.jsx';
-import CandidateDashboardPlaceholder from './pages/CandidateDashboardPlaceholder.jsx';
+import CandidateDashboardPage from './pages/CandidateDashboardPage.jsx';
 
 function GuestOnlyRoute({ children }) {
   const { user, loading, isAuthenticated } = useAuth();
@@ -56,7 +56,7 @@ function AppRoutes() {
           path="/candidate/dashboard"
           element={
             <ProtectedRoute allowedRoles={['CANDIDATE']}>
-              <CandidateDashboardPlaceholder />
+              <CandidateDashboardPage />
             </ProtectedRoute>
           }
         />
