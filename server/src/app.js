@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import { env } from './config/env.js';
 import { checkDBHealth } from './config/db.js';
+import authRoutes from './routes/authRoutes.js';
 
 export function createApp() {
   const app = express();
@@ -21,20 +22,23 @@ export function createApp() {
     app.use(morgan('dev'));
   }
 
-  // Phase 1 health check endpoint (verifies PostgreSQL via Prisma)
+  // Health check endpoint (verifies PostgreSQL via Prisma)
   app.get('/api/health', async (_req, res) => {
     const dbStatus = await checkDBHealth();
     const isHealthy = dbStatus === 'connected';
 
     res.status(isHealthy ? 200 : 503).json({
       status: isHealthy ? 'ok' : 'degraded',
-      phase: 1,
+      phase: 2,
       service: 'job-board-api',
       database: dbStatus,
       orm: 'prisma',
       timestamp: new Date().toISOString(),
     });
   });
+
+  // Auth & RBAC routes (Phase 2)
+  app.use('/api/auth', authRoutes);
 
   // 404 handler
   app.use((req, res) => {
