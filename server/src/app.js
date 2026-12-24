@@ -65,7 +65,7 @@ export function createApp() {
 
     res.status(isHealthy ? 200 : 503).json({
       status: isHealthy ? 'ok' : 'degraded',
-      phase: 5,
+      phase: 6,
       service: 'job-board-api',
       database: dbStatus,
       orm: 'prisma',

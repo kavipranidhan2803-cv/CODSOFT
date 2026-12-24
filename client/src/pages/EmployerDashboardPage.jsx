@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { apiRequest } from '../services/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useToast } from '../context/ToastContext.jsx';
 import CompanyBadge from '../components/CompanyBadge.jsx';
 import JobFormDrawer from '../components/JobFormDrawer.jsx';
 import ConfirmDeleteModal from '../components/ConfirmDeleteModal.jsx';
@@ -47,6 +48,7 @@ const INITIAL_STATS = {
 
 export default function EmployerDashboardPage() {
   const { user } = useAuth();
+  const toast = useToast();
 
   const [activeTab, setActiveTab] = useState('jobs');
   const [jobs, setJobs] = useState([]);
@@ -72,9 +74,15 @@ export default function EmployerDashboardPage() {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deletingJob, setDeletingJob] = useState(false);
 
-  const showFeedback = useCallback((tone, text) => {
-    setFeedback({ tone, text });
-  }, []);
+  const showFeedback = useCallback(
+    (tone, text, toastOptions) => {
+      setFeedback({ tone, text });
+      if (tone === 'success') toast.success(text, toastOptions);
+      else if (tone === 'error') toast.error(text, toastOptions);
+      else toast.info(text, toastOptions);
+    },
+    [toast]
+  );
 
   const loadEmployerJobs = useCallback(async () => {
     setLoadingJobs(true);
@@ -203,9 +211,24 @@ export default function EmployerDashboardPage() {
         return updatedList;
       });
 
+      const emailMode = data.emailNotification?.mode;
+      const emailSuffix =
+        emailMode === 'smtp'
+          ? ' (Email sent via SMTP)'
+          : emailMode === 'ethereal'
+          ? ' (Ethereal test email sent)'
+          : ' (Email logged to console)';
+
       showFeedback(
         'success',
-        `Updated ${data.application?.candidate?.name || 'applicant'}'s status to ${newStatus}.`
+        `Updated ${data.application?.candidate?.name || 'applicant'}'s status to ${newStatus}.${emailSuffix}`,
+        {
+          title: 'Status updated',
+          duration: 5500,
+          action: data.emailNotification?.previewUrl
+            ? { label: 'Preview email', href: data.emailNotification.previewUrl }
+            : undefined,
+        }
       );
     } catch (err) {
       showFeedback('error', err.message || 'Could not update application status.');
@@ -265,14 +288,15 @@ export default function EmployerDashboardPage() {
           </p>
         </div>
 
-        <button
+        <motion.button
           type="button"
+          whileTap={{ scale: 0.97 }}
           onClick={openCreateDrawer}
           className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500"
         >
           <Plus className="h-4 w-4" />
           Post a New Job
-        </button>
+        </motion.button>
       </motion.div>
 
       {/* Summary Stat Cards */}

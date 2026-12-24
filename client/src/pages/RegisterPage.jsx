@@ -14,6 +14,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { getDashboardPath, useAuth } from '../context/AuthContext.jsx';
+import { useToast } from '../context/ToastContext.jsx';
 
 const ROLE_OPTIONS = [
   {
@@ -32,6 +33,7 @@ const ROLE_OPTIONS = [
 
 export default function RegisterPage() {
   const { register } = useAuth();
+  const toast = useToast();
   const navigate = useNavigate();
 
   const [role, setRole] = useState('CANDIDATE');
@@ -69,9 +71,14 @@ export default function RegisterPage() {
         role,
         companyName: role === 'EMPLOYER' ? companyName.trim() : '',
       });
+      toast.success(`Account created! Welcome, ${user.name}.`, {
+        title: `Registered as ${user.role}`,
+      });
       navigate(getDashboardPath(user.role), { replace: true });
     } catch (err) {
-      setError(err.message || 'Registration failed. Please try again.');
+      const message = err.message || 'Registration failed. Please try again.';
+      setError(message);
+      toast.error(message, { title: 'Registration failed' });
     } finally {
       setSubmitting(false);
     }
@@ -247,14 +254,15 @@ export default function RegisterPage() {
             </div>
           </div>
 
-          <button
+          <motion.button
             type="submit"
+            whileTap={{ scale: 0.97 }}
             disabled={submitting}
             className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-indigo-600 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
             Create {role === 'EMPLOYER' ? 'Employer' : 'Candidate'} Account
-          </button>
+          </motion.button>
         </form>
 
         <p className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">

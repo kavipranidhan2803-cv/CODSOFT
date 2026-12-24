@@ -62,15 +62,16 @@ export default function ConfirmDeleteModal({
               >
                 Cancel
               </button>
-              <button
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.97 }}
                 disabled={loading}
                 onClick={onConfirm}
                 className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-500 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading && <Loader2 className="h-4 w-4 animate-spin" />}
                 {confirmLabel}
-              </button>
+              </motion.button>
             </div>
           </motion.div>
         </div>

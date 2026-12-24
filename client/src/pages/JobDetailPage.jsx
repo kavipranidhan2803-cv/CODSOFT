@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { apiRequest } from '../services/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useToast } from '../context/ToastContext.jsx';
 import CompanyBadge from '../components/CompanyBadge.jsx';
 import ApplyModal from '../components/ApplyModal.jsx';
 import {
@@ -29,6 +30,7 @@ export default function JobDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user, isAuthenticated } = useAuth();
+  const toast = useToast();
 
   const [job, setJob] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -75,6 +77,9 @@ export default function JobDetailPage() {
 
   const handleToggleSave = async () => {
     if (!isAuthenticated) {
+      toast.info('Sign in as a Candidate to bookmark jobs for later.', {
+        title: 'Sign in required',
+      });
       setNotice({
         tone: 'info',
         text: 'Sign in as a Candidate to bookmark jobs for later.',
@@ -84,6 +89,7 @@ export default function JobDetailPage() {
     }
 
     if (user.role !== 'CANDIDATE') {
+      toast.info('Switch to a Candidate account to bookmark listings.');
       setNotice({
         tone: 'info',
         text: 'Employer accounts cannot save jobs. Switch to a Candidate account to bookmark listings.',
@@ -97,14 +103,20 @@ export default function JobDetailPage() {
       const data = await apiRequest(`/api/jobs/${job.id}/save`, { method: 'POST' });
       setIsSaved(Boolean(data.saved));
       setSavePopKey((prev) => prev + 1);
+      toast.success(
+        data.saved ? 'Job saved to your bookmarks.' : 'Job removed from your bookmarks.',
+        { title: data.saved ? 'Bookmarked' : 'Bookmark removed' }
+      );
       setNotice({
         tone: 'success',
         text: data.saved ? 'Job saved to your bookmarks.' : 'Job removed from your bookmarks.',
       });
     } catch (err) {
+      const msg = err.message || 'Could not update bookmark.';
+      toast.error(msg);
       setNotice({
         tone: 'error',
-        text: err.message || 'Could not update bookmark.',
+        text: msg,
       });
     } finally {
       setSaving(false);
@@ -130,7 +142,7 @@ export default function JobDetailPage() {
     setApplyOpen(true);
   };
 
-  const handleApplicationSuccess = () => {
+  const handleApplicationSuccess = (data) => {
     setJob((prev) => {
       if (!prev) return prev;
       const nextCount = (prev.applicantCount ?? prev._count?.applications ?? 0) + 1;
@@ -144,6 +156,23 @@ export default function JobDetailPage() {
         },
       };
     });
+
+    const emailMode = data?.emailNotification?.mode;
+    const emailLabel =
+      emailMode === 'smtp'
+        ? 'Confirmation email sent via SMTP.'
+        : emailMode === 'ethereal'
+        ? 'Test confirmation email sent via Ethereal.'
+        : 'Confirmation email logged to server console.';
+
+    toast.success(`Applied to ${job?.title}. ${emailLabel}`, {
+      title: 'Application submitted',
+      duration: 6000,
+      action: data?.emailNotification?.previewUrl
+        ? { label: 'Preview email', href: data.emailNotification.previewUrl }
+        : undefined,
+    });
+
     setNotice({
       tone: 'success',
       text: 'Application submitted! Track its live status from your Candidate Dashboard.',
@@ -374,8 +403,9 @@ export default function JobDetailPage() {
         >
           {/* Action Card */}
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/75">
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.97 }}
               onClick={handleApplyClick}
               disabled={isEmployer || job.hasApplied}
               className={`flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold shadow-sm transition disabled:cursor-not-allowed ${
@@ -395,7 +425,7 @@ export default function JobDetailPage() {
                   Apply Now
                 </>
               )}
-            </button>
+            </motion.button>
 
             <motion.button
               key={savePopKey}

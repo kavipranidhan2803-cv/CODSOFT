@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { apiRequest } from '../services/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useToast } from '../context/ToastContext.jsx';
 import CompanyBadge from '../components/CompanyBadge.jsx';
 import JobCard from '../components/JobCard.jsx';
 import {
@@ -47,6 +48,7 @@ const ALLOWED_EXTS = ['.pdf', '.doc', '.docx'];
 
 export default function CandidateDashboardPage() {
   const { user, updateUser } = useAuth();
+  const toast = useToast();
   const resumeInputRef = useRef(null);
 
   const [activeTab, setActiveTab] = useState('applications');
@@ -70,9 +72,15 @@ export default function CandidateDashboardPage() {
     setProfileBio(user?.bio || '');
   }, [user?.name, user?.bio]);
 
-  const showFeedback = useCallback((tone, text) => {
-    setFeedback({ tone, text });
-  }, []);
+  const showFeedback = useCallback(
+    (tone, text, toastOptions) => {
+      setFeedback({ tone, text });
+      if (tone === 'success') toast.success(text, toastOptions);
+      else if (tone === 'error') toast.error(text, toastOptions);
+      else toast.info(text, toastOptions);
+    },
+    [toast]
+  );
 
   const loadApplications = useCallback(async () => {
     setLoadingApps(true);
@@ -649,8 +657,9 @@ export default function CandidateDashboardPage() {
               </div>
 
               <div className="flex justify-end pt-1">
-                <button
+                <motion.button
                   type="submit"
+                  whileTap={{ scale: 0.97 }}
                   disabled={savingProfile}
                   className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60"
                 >
@@ -660,7 +669,7 @@ export default function CandidateDashboardPage() {
                     <Save className="h-4 w-4" />
                   )}
                   Save Profile
-                </button>
+                </motion.button>
               </div>
             </form>
           </motion.section>

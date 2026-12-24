@@ -300,14 +300,15 @@ export default function JobFormDrawer({
                 >
                   Cancel
                 </button>
-                <button
+                <motion.button
                   type="submit"
+                  whileTap={{ scale: 0.97 }}
                   disabled={submitting}
                   className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
                   {mode === 'edit' ? 'Save Changes' : 'Publish Job'}
-                </button>
+                </motion.button>
               </div>
             </form>
           </motion.aside>

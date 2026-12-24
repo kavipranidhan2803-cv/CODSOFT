@@ -1,7 +1,10 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { ThemeProvider } from './context/ThemeContext.jsx';
 import { AuthProvider, getDashboardPath, useAuth } from './context/AuthContext.jsx';
+import { ToastProvider } from './context/ToastContext.jsx';
 import Navbar from './components/Navbar.jsx';
+import Footer from './components/Footer.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import HomePage from './pages/HomePage.jsx';
 import JobsPage from './pages/JobsPage.jsx';
@@ -10,6 +13,7 @@ import LoginPage from './pages/LoginPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
 import EmployerDashboardPage from './pages/EmployerDashboardPage.jsx';
 import CandidateDashboardPage from './pages/CandidateDashboardPage.jsx';
+import NotFoundPage from './pages/NotFoundPage.jsx';
 
 function GuestOnlyRoute({ children }) {
   const { user, loading, isAuthenticated } = useAuth();
@@ -20,60 +24,119 @@ function GuestOnlyRoute({ children }) {
   return children;
 }
 
-function AppRoutes() {
+function PageTransition({ children }) {
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 transition-colors duration-200 dark:bg-slate-950 dark:text-slate-100">
+    <motion.div
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -4 }}
+      transition={{ duration: 0.16, ease: 'easeOut' }}
+      className="flex-1"
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function AppRoutes() {
+  const location = useLocation();
+
+  return (
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-slate-50 text-slate-900 transition-colors duration-200 dark:bg-slate-950 dark:text-slate-100">
       <Navbar />
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/jobs" element={<JobsPage />} />
-        <Route path="/jobs/:id" element={<JobDetailPage />} />
-        <Route
-          path="/login"
-          element={
-            <GuestOnlyRoute>
-              <LoginPage />
-            </GuestOnlyRoute>
-          }
-        />
-        <Route
-          path="/register"
-          element={
-            <GuestOnlyRoute>
-              <RegisterPage />
-            </GuestOnlyRoute>
-          }
-        />
-        <Route
-          path="/employer/dashboard"
-          element={
-            <ProtectedRoute allowedRoles={['EMPLOYER']}>
-              <EmployerDashboardPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/candidate/dashboard"
-          element={
-            <ProtectedRoute allowedRoles={['CANDIDATE']}>
-              <CandidateDashboardPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <AnimatePresence mode="wait">
+        <Routes location={location} key={location.pathname}>
+          <Route
+            path="/"
+            element={
+              <PageTransition>
+                <HomePage />
+              </PageTransition>
+            }
+          />
+          <Route
+            path="/jobs"
+            element={
+              <PageTransition>
+                <JobsPage />
+              </PageTransition>
+            }
+          />
+          <Route
+            path="/jobs/:id"
+            element={
+              <PageTransition>
+                <JobDetailPage />
+              </PageTransition>
+            }
+          />
+          <Route
+            path="/login"
+            element={
+              <GuestOnlyRoute>
+                <PageTransition>
+                  <LoginPage />
+                </PageTransition>
+              </GuestOnlyRoute>
+            }
+          />
+          <Route
+            path="/register"
+            element={
+              <GuestOnlyRoute>
+                <PageTransition>
+                  <RegisterPage />
+                </PageTransition>
+              </GuestOnlyRoute>
+            }
+          />
+          <Route
+            path="/employer/dashboard"
+            element={
+              <ProtectedRoute allowedRoles={['EMPLOYER']}>
+                <PageTransition>
+                  <EmployerDashboardPage />
+                </PageTransition>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/candidate/dashboard"
+            element={
+              <ProtectedRoute allowedRoles={['CANDIDATE']}>
+                <PageTransition>
+                  <CandidateDashboardPage />
+                </PageTransition>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="*"
+            element={
+              <PageTransition>
+                <NotFoundPage />
+              </PageTransition>
+            }
+          />
+        </Routes>
+      </AnimatePresence>
+      <Footer />
     </div>
   );
 }
 
 export default function App() {
   return (
-    <ThemeProvider>
-      <AuthProvider>
-        <BrowserRouter>
-          <AppRoutes />
-        </BrowserRouter>
-      </AuthProvider>
-    </ThemeProvider>
+    <MotionConfig reducedMotion="user">
+      <ThemeProvider>
+        <ToastProvider>
+          <AuthProvider>
+            <BrowserRouter>
+              <AppRoutes />
+            </BrowserRouter>
+          </AuthProvider>
+        </ToastProvider>
+      </ThemeProvider>
+    </MotionConfig>
   );
 }

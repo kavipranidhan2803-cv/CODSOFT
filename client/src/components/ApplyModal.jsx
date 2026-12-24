@@ -149,7 +149,7 @@ export default function ApplyModal({ isOpen, job, user, onClose, onSuccess }) {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 12 }}
             transition={{ duration: 0.2 }}
-            className="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+            className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900"
           >
             {/* Header */}
             <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-6 py-4 dark:border-slate-800">
@@ -372,8 +372,9 @@ export default function ApplyModal({ isOpen, job, user, onClose, onSuccess }) {
                   >
                     Cancel
                   </button>
-                  <button
+                  <motion.button
                     type="submit"
+                    whileTap={{ scale: 0.97 }}
                     disabled={submitting}
                     className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60"
                   >
@@ -383,7 +384,7 @@ export default function ApplyModal({ isOpen, job, user, onClose, onSuccess }) {
                       <Send className="h-4 w-4" />
                     )}
                     Submit Application
-                  </button>
+                  </motion.button>
                 </div>
               </form>
             )}

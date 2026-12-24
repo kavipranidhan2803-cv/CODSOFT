@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { getDashboardPath, useAuth } from '../context/AuthContext.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
+import { useToast } from '../context/ToastContext.jsx';
 
 function getInitials(name = '') {
   return name
@@ -26,6 +27,7 @@ function getInitials(name = '') {
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
   const { isDark, toggleTheme } = useTheme();
+  const toast = useToast();
   const navigate = useNavigate();
 
   const [menuOpen, setMenuOpen] = useState(false);
@@ -59,6 +61,7 @@ export default function Navbar() {
     logout();
     setMenuOpen(false);
     setMobileOpen(false);
+    toast.info('You have been signed out.', { title: 'Logged out' });
     navigate('/login');
   };
 

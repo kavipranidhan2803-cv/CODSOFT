@@ -120,13 +120,14 @@ export default function HomePage() {
               />
             </div>
 
-            <button
+            <motion.button
               type="submit"
+              whileTap={{ scale: 0.97 }}
               className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500"
             >
               Search Jobs
               <ArrowRight className="h-4 w-4" />
-            </button>
+            </motion.button>
           </motion.form>
 
           {/* Quick popular tags */}

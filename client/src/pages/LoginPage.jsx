@@ -12,6 +12,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { getDashboardPath, useAuth } from '../context/AuthContext.jsx';
+import { useToast } from '../context/ToastContext.jsx';
 
 const DEMO_ACCOUNTS = {
   employer: {
@@ -30,6 +31,7 @@ const DEMO_ACCOUNTS = {
 
 export default function LoginPage() {
   const { login } = useAuth();
+  const toast = useToast();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState('');
@@ -43,9 +45,14 @@ export default function LoginPage() {
     setSubmitting(source);
     try {
       const user = await login(targetEmail, targetPassword);
+      toast.success(`Welcome back, ${user.name}!`, {
+        title: `Signed in as ${user.role}`,
+      });
       navigate(getDashboardPath(user.role), { replace: true });
     } catch (err) {
-      setError(err.message || 'Unable to sign in. Please try again.');
+      const message = err.message || 'Unable to sign in. Please try again.';
+      setError(message);
+      toast.error(message, { title: 'Sign in failed' });
     } finally {
       setSubmitting(null);
     }
@@ -87,9 +94,10 @@ export default function LoginPage() {
               const Icon = demo.icon;
               const isBusy = submitting === key;
               return (
-                <button
+                <motion.button
                   key={key}
                   type="button"
+                  whileTap={{ scale: 0.97 }}
                   disabled={Boolean(submitting)}
                   onClick={() => performLogin(demo.email, demo.password, key)}
                   className={`flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-60 ${
@@ -104,7 +112,7 @@ export default function LoginPage() {
                     <Icon className="h-4 w-4" />
                   )}
                   {demo.label}
-                </button>
+                </motion.button>
               );
             })}
           </div>
@@ -178,14 +186,15 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <button
+          <motion.button
             type="submit"
+            whileTap={{ scale: 0.97 }}
             disabled={Boolean(submitting)}
             className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-indigo-600 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting === 'form' && <Loader2 className="h-4 w-4 animate-spin" />}
             Sign In
-          </button>
+          </motion.button>
         </form>
 
         <p className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
