@@ -1,6 +1,7 @@
 export const WORK_MODES = ['Remote', 'Hybrid', 'On-site'];
 export const JOB_TYPES = ['Full-time', 'Internship', 'Contract'];
 export const EXPERIENCE_LEVELS = ['Entry-level', 'Mid-level', 'Senior', 'Lead'];
+export const APPLICATION_STATUSES = ['Applied', 'Shortlisted', 'Interview', 'Rejected'];
 
 export function getWorkModeStyle(mode) {
   switch (mode) {
@@ -32,6 +33,21 @@ export function getExperienceStyle() {
   return 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800/80 dark:text-slate-300 dark:border-slate-700';
 }
 
+export function getApplicationStatusStyle(status) {
+  switch (status) {
+    case 'Applied':
+      return 'bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700';
+    case 'Shortlisted':
+      return 'bg-indigo-50 text-indigo-700 border-indigo-300 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/40';
+    case 'Interview':
+      return 'bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/40';
+    case 'Rejected':
+      return 'bg-rose-50 text-rose-700 border-rose-300 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/40';
+    default:
+      return 'bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700';
+  }
+}
+
 export function formatPostedDate(isoDate) {
   if (!isoDate) return 'Recently posted';
   const date = new Date(isoDate);
@@ -47,4 +63,13 @@ export function formatPostedDate(isoDate) {
     day: 'numeric',
     year: 'numeric',
   })}`;
+}
+
+export function formatShortDate(isoDate) {
+  if (!isoDate) return '—';
+  return new Date(isoDate).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
 }

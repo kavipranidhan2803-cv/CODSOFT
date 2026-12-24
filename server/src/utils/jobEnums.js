@@ -1,4 +1,4 @@
-import { ExperienceLevel, JobType, WorkMode } from '@prisma/client';
+import { ApplicationStatus, ExperienceLevel, JobType, WorkMode } from '@prisma/client';
 
 export const WORK_MODE_LABELS = {
   [WorkMode.Remote]: 'Remote',
@@ -19,6 +19,13 @@ export const EXPERIENCE_LEVEL_LABELS = {
   [ExperienceLevel.Lead]: 'Lead',
 };
 
+export const APPLICATION_STATUS_LABELS = {
+  [ApplicationStatus.Applied]: 'Applied',
+  [ApplicationStatus.Shortlisted]: 'Shortlisted',
+  [ApplicationStatus.Interview]: 'Interview',
+  [ApplicationStatus.Rejected]: 'Rejected',
+};
+
 function buildLookup(labelMap) {
   const lookup = new Map();
   for (const [enumKey, label] of Object.entries(labelMap)) {
@@ -32,6 +39,7 @@ function buildLookup(labelMap) {
 const WORK_MODE_LOOKUP = buildLookup(WORK_MODE_LABELS);
 const JOB_TYPE_LOOKUP = buildLookup(JOB_TYPE_LABELS);
 const EXPERIENCE_LEVEL_LOOKUP = buildLookup(EXPERIENCE_LEVEL_LABELS);
+const APPLICATION_STATUS_LOOKUP = buildLookup(APPLICATION_STATUS_LABELS);
 
 function parseEnumParam(value, lookup) {
   if (typeof value !== 'string') return { empty: true, value: null };
@@ -48,6 +56,23 @@ function parseEnumParam(value, lookup) {
 export const parseWorkMode = (value) => parseEnumParam(value, WORK_MODE_LOOKUP);
 export const parseJobType = (value) => parseEnumParam(value, JOB_TYPE_LOOKUP);
 export const parseExperienceLevel = (value) => parseEnumParam(value, EXPERIENCE_LEVEL_LOOKUP);
+export const parseApplicationStatus = (value) => parseEnumParam(value, APPLICATION_STATUS_LOOKUP);
+
+export function parseRequirements(input) {
+  if (Array.isArray(input)) {
+    return input
+      .map((item) => (typeof item === 'string' ? item.trim() : ''))
+      .filter(Boolean);
+  }
+  if (typeof input === 'string') {
+    const separator = input.includes('\n') ? /\r?\n/ : ',';
+    return input
+      .split(separator)
+      .map((item) => item.replace(/^[-•*]\s*/, '').trim())
+      .filter(Boolean);
+  }
+  return [];
+}
 
 export function serializeJob(job, extras = {}) {
   const applicantCount = job._count?.applications ?? 0;
