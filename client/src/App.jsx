@@ -4,6 +4,8 @@ import { AuthProvider, getDashboardPath, useAuth } from './context/AuthContext.j
 import Navbar from './components/Navbar.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import HomePage from './pages/HomePage.jsx';
+import JobsPage from './pages/JobsPage.jsx';
+import JobDetailPage from './pages/JobDetailPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
 import EmployerDashboardPlaceholder from './pages/EmployerDashboardPlaceholder.jsx';
@@ -24,6 +26,8 @@ function AppRoutes() {
       <Navbar />
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route path="/jobs" element={<JobsPage />} />
+        <Route path="/jobs/:id" element={<JobDetailPage />} />
         <Route
           path="/login"
           element={

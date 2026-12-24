@@ -89,6 +89,9 @@ export default function Navbar() {
           <NavLink to="/" end className={navLinkClass}>
             Home
           </NavLink>
+          <NavLink to="/jobs" className={navLinkClass}>
+            Jobs
+          </NavLink>
           {isAuthenticated && (
             <NavLink to={dashboardPath} className={navLinkClass}>
               Dashboard
@@ -218,6 +221,13 @@ export default function Navbar() {
                 className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
               >
                 Home
+              </NavLink>
+              <NavLink
+                to="/jobs"
+                onClick={() => setMobileOpen(false)}
+                className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+              >
+                Jobs
               </NavLink>
 
               {isAuthenticated ? (

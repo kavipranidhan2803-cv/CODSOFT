@@ -50,6 +50,41 @@ export async function requireAuth(req, res, next) {
   }
 }
 
+export async function optionalAuth(req, _res, next) {
+  try {
+    const authHeader = req.headers.authorization || '';
+    if (!authHeader.startsWith('Bearer ')) {
+      req.user = null;
+      return next();
+    }
+
+    const token = authHeader.slice(7).trim();
+    if (!token) {
+      req.user = null;
+      return next();
+    }
+
+    let payload;
+    try {
+      payload = verifyToken(token);
+    } catch {
+      req.user = null;
+      return next();
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id: payload.sub },
+      select: PUBLIC_USER_SELECT,
+    });
+
+    req.user = user || null;
+    return next();
+  } catch {
+    req.user = null;
+    return next();
+  }
+}
+
 export function requireRole(...allowedRoles) {
   return (req, res, next) => {
     if (!req.user) {

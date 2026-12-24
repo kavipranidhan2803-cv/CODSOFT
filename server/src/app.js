@@ -5,6 +5,7 @@ import morgan from 'morgan';
 import { env } from './config/env.js';
 import { checkDBHealth } from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
+import jobRoutes from './routes/jobRoutes.js';
 
 export function createApp() {
   const app = express();
@@ -29,7 +30,7 @@ export function createApp() {
 
     res.status(isHealthy ? 200 : 503).json({
       status: isHealthy ? 'ok' : 'degraded',
-      phase: 2,
+      phase: 3,
       service: 'job-board-api',
       database: dbStatus,
       orm: 'prisma',
@@ -39,6 +40,9 @@ export function createApp() {
 
   // Auth & RBAC routes (Phase 2)
   app.use('/api/auth', authRoutes);
+
+  // Public job discovery & candidate bookmark routes (Phase 3)
+  app.use('/api/jobs', jobRoutes);
 
   // 404 handler
   app.use((req, res) => {
