@@ -1,0 +1,222 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-cream: #FFFDF7;
+  --color-ink: #18181B;
+  --color-obsidian: #0D0A16;
+  --color-plum: #171226;
+  --color-plum-border: #32284D;
+  --color-coral: #FF5A36;
+  --color-amber-pop: #FFB800;
+  --color-teal-pop: #00C2A8;
+  --color-violet-pop: #8B5CF6;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+  }
+
+  body {
+    background-color: #FFFDF7;
+    color: #18181B;
+    font-family: var(--font-sans);
+  }
+
+  .dark body {
+    background-color: #0D0A16;
+    color: #F4F2FA;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+}
+
+/* Tactile Dot-Grid Canvas */
+.arcade-canvas {
+  background-color: #FFFDF7;
+  background-image: radial-gradient(rgba(24, 24, 27, 0.12) 1.2px, transparent 1.2px);
+  background-size: 24px 24px;
+}
+
+.dark .arcade-canvas {
+  background-color: #0D0A16;
+  background-image: radial-gradient(rgba(139, 92, 246, 0.22) 1.2px, transparent 1.2px);
+  background-size: 24px 24px;
+}
+
+/* Neo-Bento Hard-Shadow Card */
+.arcade-card {
+  background-color: #FFFFFF;
+  border: 2px solid #18181B;
+  box-shadow: 4px 4px 0px #18181B;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.18s ease;
+}
+
+.dark .arcade-card {
+  background-color: #171226;
+  border: 2px solid #32284D;
+  box-shadow: 4px 4px 0px #3B2268;
+}
+
+.arcade-card-hover:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px #18181B;
+}
+
+.dark .arcade-card-hover:hover {
+  border-color: #8B5CF6;
+  box-shadow: 6px 6px 0px #FF5A36;
+}
+
+.arcade-card-static {
+  background-color: #FFFFFF;
+  border: 2px solid #18181B;
+  box-shadow: 4px 4px 0px #18181B;
+}
+
+.dark .arcade-card-static {
+  background-color: #171226;
+  border: 2px solid #32284D;
+  box-shadow: 4px 4px 0px #3B2268;
+}
+
+.arcade-surface {
+  background-color: #FFF7E8;
+  border: 2px solid #18181B;
+}
+
+.dark .arcade-surface {
+  background-color: #120E1E;
+  border: 2px solid #32284D;
+}
+
+/* Chunky 3D Push Button */
+.btn-arcade {
+  border: 2px solid #18181B;
+  border-bottom-width: 4px;
+  transition: transform 0.1s ease, border-bottom-width 0.1s ease,
+    box-shadow 0.15s ease, background-color 0.15s ease, filter 0.15s ease;
+}
+
+.btn-arcade:hover:not(:disabled) {
+  filter: brightness(1.04);
+}
+
+.btn-arcade:active:not(:disabled) {
+  transform: translateY(3px);
+  border-bottom-width: 1px;
+}
+
+.dark .btn-arcade-outline {
+  border-color: #463A6A;
+  border-bottom-color: #6B5B9E;
+}
+
+/* Physical Keycap */
+.keycap {
+  font-family: var(--font-mono);
+  border: 1.5px solid #18181B;
+  border-bottom-width: 3px;
+  background-color: #FFFDF7;
+  color: #18181B;
+}
+
+.dark .keycap {
+  border-color: #463A6A;
+  border-bottom-color: #6B5B9E;
+  background-color: #0D0A16;
+  color: #E2DDF5;
+}
+
+/* Infinite Category Marquee */
+@keyframes arcade-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.arcade-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: arcade-marquee 26s linear infinite;
+}
+
+.arcade-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arcade-marquee-track {
+    animation: none;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+  }
+}
+
+/* Highlight Marker Underline */
+.marker-highlight {
+  position: relative;
+  display: inline-block;
+  z-index: 0;
+}
+
+.marker-highlight::after {
+  content: "";
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  bottom: 2px;
+  height: 0.38em;
+  background-color: #FFB800;
+  z-index: -1;
+  transform: rotate(-1deg);
+  border-radius: 3px;
+}
+
+.dark .marker-highlight::after {
+  background-color: #FF5A36;
+  opacity: 0.85;
+}
+
+/* Print Styles */
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+
+  body,
+  .arcade-canvas {
+    background: #FFFFFF !important;
+    background-image: none !important;
+    color: #0F172A !important;
+  }
+
+  .arcade-card,
+  .arcade-card-static {
+    box-shadow: none !important;
+    border: 1.5px solid #334155 !important;
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+  }
+
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+}

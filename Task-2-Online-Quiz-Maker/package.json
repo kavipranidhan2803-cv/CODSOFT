@@ -1,0 +1,18 @@
+{
+  "name": "online-quiz-maker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CodSoft Web Development Internship - Level 2, Task 2: Online Quiz Maker (Full-Stack)",
+  "scripts": {
+    "install:all": "npm install && npm --prefix server install && npm --prefix client install",
+    "dev": "concurrently -k -n \"SERVER,CLIENT\" -c \"cyan,magenta\" \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build:client": "npm --prefix client run build",
+    "seed": "npm --prefix server run seed",
+    "seed:reset": "npm --prefix server run seed:reset"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

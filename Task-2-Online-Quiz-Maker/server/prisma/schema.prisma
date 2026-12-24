@@ -1,0 +1,95 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Difficulty {
+  Easy
+  Medium
+  Hard
+}
+
+enum QuizMode {
+  PRACTICE
+  EXAM
+}
+
+model User {
+  id           String    @id @default(uuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  quizzes      Quiz[]
+  attempts     Attempt[]
+
+  @@map("users")
+}
+
+model Quiz {
+  id               String     @id @default(uuid())
+  title            String
+  description      String
+  category         String
+  difficulty       Difficulty
+  shareCode        String     @unique
+  mode             QuizMode   @default(PRACTICE)
+  timeLimitSec     Int
+  shuffleQuestions Boolean    @default(false)
+  isPublished      Boolean    @default(true)
+  creatorId        String
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+
+  creator          User       @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  questions        Question[]
+  attempts         Attempt[]
+
+  @@index([category, difficulty])
+  @@index([isPublished])
+  @@map("quizzes")
+}
+
+model Question {
+  id           String   @id @default(uuid())
+  quizId       String
+  order        Int
+  text         String
+  options      String[]
+  correctIndex Int
+  points       Int      @default(10)
+  explanation  String?
+
+  quiz         Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@index([quizId, order])
+  @@map("questions")
+}
+
+model Attempt {
+  id           String    @id @default(uuid())
+  quizId       String
+  userId       String?
+  guestName    String?
+  answers      Json?
+  score        Int       @default(0)
+  totalPoints  Int
+  percentage   Float     @default(0)
+  correctCount Int       @default(0)
+  maxStreak    Int       @default(0)
+  timeTakenSec Int       @default(0)
+  startedAt    DateTime  @default(now())
+  completedAt  DateTime?
+
+  quiz         Quiz      @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  user         User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([quizId, score, timeTakenSec])
+  @@map("attempts")
+}
