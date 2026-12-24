@@ -1,0 +1,106 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  EMPLOYER
+  CANDIDATE
+}
+
+enum WorkMode {
+  Remote
+  Hybrid
+  OnSite @map("On-site")
+}
+
+enum JobType {
+  FullTime   @map("Full-time")
+  Internship
+  Contract
+}
+
+enum ExperienceLevel {
+  EntryLevel @map("Entry-level")
+  MidLevel   @map("Mid-level")
+  Senior
+  Lead
+}
+
+enum ApplicationStatus {
+  Applied
+  Shortlisted
+  Interview
+  Rejected
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         UserRole
+  companyName  String   @default("")
+  bio          String   @default("")
+  resumeUrl    String   @default("")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relations
+  postedJobs   Job[]         @relation("EmployerJobs")
+  savedJobs    Job[]         @relation("SavedJobs")
+  applications Application[] @relation("CandidateApplications")
+
+  @@index([role])
+  @@map("users")
+}
+
+model Job {
+  id              String          @id @default(uuid())
+  title           String
+  company         String
+  location        String
+  workMode        WorkMode
+  jobType         JobType
+  experienceLevel ExperienceLevel
+  salaryRange     String
+  description     String
+  requirements    String[]        @default([])
+  employerId      String
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  // Relations
+  employer     User          @relation("EmployerJobs", fields: [employerId], references: [id], onDelete: Cascade)
+  savedBy      User[]        @relation("SavedJobs")
+  applications Application[]
+
+  @@index([employerId, createdAt(sort: Desc)])
+  @@index([workMode, jobType, experienceLevel])
+  @@index([createdAt(sort: Desc)])
+  @@map("jobs")
+}
+
+model Application {
+  id          String            @id @default(uuid())
+  jobId       String
+  candidateId String
+  resumeUrl   String
+  coverNote   String            @default("")
+  status      ApplicationStatus @default(Applied)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  // Relations
+  job       Job  @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  candidate User @relation("CandidateApplications", fields: [candidateId], references: [id], onDelete: Cascade)
+
+  @@unique([jobId, candidateId])
+  @@index([candidateId, createdAt(sort: Desc)])
+  @@index([jobId, status])
+  @@map("applications")
+}
